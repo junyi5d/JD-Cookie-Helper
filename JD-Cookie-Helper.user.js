@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         京东Cookie助手
 // @namespace    http://tampermonkey.net/
-// @version      1.3.9
+// @version      1.3.10
 // @description  京东Cookie助手 - 搭配篡改猴自动获取CK，一键同步到青龙面板，减少手工抓取pt_key、pt_pin的烦恼
 // @author       JD Helper、junyi5d
 // @match        https://jd.com/*
@@ -24,7 +24,7 @@
 // ============ 全局版本常量 ============
 // 说明：此处为脚本唯一版本来源，@version 元数据需同步修改；
 // 控制台日志与设置面板的版本号均引用该常量。
-const CURRENT_VERSION = '1.3.9';
+const CURRENT_VERSION = '1.3.10';
 
 (function () {
     'use strict';
@@ -1649,7 +1649,10 @@ const CURRENT_VERSION = '1.3.9';
         async loginQinglong(url, username, password, force) {
             if (!force) {
                 const cached = this.getCachedToken(url, username);
-                if (cached) return cached;
+                if (cached) {
+                    console.log('【京东Cookie助手】复用已缓存的青龙登录态，跳过登录');
+                    return cached;
+                }
             }
 
             const { data } = await this.requestQinglong(
@@ -1670,30 +1673,89 @@ const CURRENT_VERSION = '1.3.9';
             return token;
         }
 
-        // 缓存的 token 仅在「同地址 + 同用户名」且未过期时复用
+        // 读取有效的登录态缓存；兼容旧版分散存储的键
         getCachedToken(url, username) {
-            const cached = getStored('qinglong_token', '');
-            if (!cached) return '';
-            if (getStored('qinglong_token_url', '') !== url) return '';
-            if (getStored('qinglong_token_user', '') !== username) return '';
-            const cachedAt = Number(getStored('qinglong_token_time', 0)) || 0;
-            // 保守按 5 天复用，失败时再由调用方清缓存重新登录
-            if (!cachedAt || Date.now() - cachedAt > 5 * 24 * 60 * 60 * 1000) return '';
-            return cached;
+            const expectedUrl = normalizeQinglongUrl(url);
+            const maxAge = 5 * 24 * 60 * 60 * 1000;
+            const candidates = [];
+
+            const collect = (raw) => {
+                if (!raw) return;
+                try {
+                    const item = JSON.parse(raw);
+                    if (item && item.token) candidates.push(item);
+                } catch (e) {
+                    // ignore
+                }
+            };
+            const readLocal = (key) => {
+                try {
+                    return window.localStorage.getItem(key) || '';
+                } catch (e) {
+                    return '';
+                }
+            };
+
+            // 新版：单键 JSON，避免多键写入不同步
+            collect(getStored('qinglong_auth', ''));
+            collect(readLocal('jdch_qinglong_auth'));
+
+            // 旧版：token / url / user / time 分开存储
+            const collectLegacy = (getter) => {
+                const token = getter('qinglong_token');
+                if (!token) return;
+                candidates.push({
+                    token,
+                    url: getter('qinglong_token_url'),
+                    username: getter('qinglong_token_user'),
+                    time: Number(getter('qinglong_token_time')) || 0
+                });
+            };
+            collectLegacy((key) => getStored(key, ''));
+            collectLegacy((key) => readLocal('jdch_' + key));
+
+            const valid = candidates
+                .filter((item) => item && item.token)
+                .filter((item) => normalizeQinglongUrl(item.url) === expectedUrl)
+                .filter((item) => item.username === username)
+                .filter((item) => item.time && Date.now() - item.time <= maxAge)
+                .sort((a, b) => b.time - a.time);
+
+            return valid.length ? valid[0].token : '';
         }
 
+        // 登录态同时写入脚本存储与 localStorage，
+        // 避免某个管理器存储异常或跨子域时缓存失效、每次发送都重新登录
         cacheToken(url, username, token) {
-            setStored('qinglong_token', token);
-            setStored('qinglong_token_url', url);
-            setStored('qinglong_token_user', username);
-            setStored('qinglong_token_time', Date.now());
+            const payload = JSON.stringify({
+                token,
+                url: normalizeQinglongUrl(url),
+                username,
+                time: Date.now()
+            });
+            setStored('qinglong_auth', payload);
+            try {
+                window.localStorage.setItem('jdch_qinglong_auth', payload);
+            } catch (e) {
+                // ignore
+            }
         }
 
         clearCachedToken() {
+            setStored('qinglong_auth', '');
             setStored('qinglong_token', '');
             setStored('qinglong_token_url', '');
             setStored('qinglong_token_user', '');
             setStored('qinglong_token_time', 0);
+            try {
+                window.localStorage.removeItem('jdch_qinglong_auth');
+                window.localStorage.removeItem('jdch_qinglong_token');
+                window.localStorage.removeItem('jdch_qinglong_token_url');
+                window.localStorage.removeItem('jdch_qinglong_token_user');
+                window.localStorage.removeItem('jdch_qinglong_token_time');
+            } catch (e) {
+                // ignore
+            }
         }
 
         // 判断是否为 token 失效类错误（jwt expired / 401 等）
@@ -1933,12 +1995,7 @@ const CURRENT_VERSION = '1.3.9';
             };
 
             try {
-                this.showStatus('正在连接青龙面板并校验账号...', 'warning');
-
-                // 强制登录以验证用户名密码本身可用，而不是复用缓存 token
-                let token = await this.loginQinglong(url, username, password, true);
-
-                this.showStatus('连接成功，正在校验环境变量接口权限...', 'warning');
+                this.showStatus('正在连接青龙面板...', 'warning');
 
                 const queryEnvs = async (tk) => this.requestQinglong(
                     'GET',
@@ -1946,11 +2003,23 @@ const CURRENT_VERSION = '1.3.9';
                     tk
                 );
 
+                // 优先复用已缓存的登录态，避免每次检测都调用登录接口触发面板「登录通知」
+                let token = this.getCachedToken(url, username);
+                if (!token) {
+                    this.showStatus('正在登录青龙面板...', 'warning');
+                    token = await this.loginQinglong(url, username, password);
+                } else {
+                    console.log('【京东Cookie助手】配置检测复用已缓存的青龙登录态，跳过登录');
+                }
+
+                this.showStatus('连接成功，正在校验环境变量接口权限...', 'warning');
+
                 let { data } = await queryEnvs(token);
 
                 // 缓存 token 失效时重新登录并重试一次
                 if (data.code === 401 || this.isAuthError(data.message)) {
                     this.clearCachedToken();
+                    this.showStatus('登录状态已失效，正在重新登录...', 'warning');
                     token = await this.loginQinglong(url, username, password, true);
                     ({ data } = await queryEnvs(token));
                 }
@@ -1963,13 +2032,15 @@ const CURRENT_VERSION = '1.3.9';
                     .filter((env) => env && env.name === 'JD_COOKIE');
 
                 this.showStatus(
-                    `配置检测通过：地址可连接、账号登录成功、接口权限正常（当前 JD_COOKIE ${envs.length} 条）。`,
+                    `配置检测通过：地址可连接、登录态有效、接口权限正常（当前 JD_COOKIE ${envs.length} 条）。`,
                     'success'
                 );
             } catch (error) {
                 console.error('【京东Cookie助手】配置检测失败:', error);
-                this.clearCachedToken();
                 let message = error && error.message ? error.message : String(error);
+                if (this.isAuthError(message)) {
+                    this.clearCachedToken();
+                }
                 if (/HTTP 404/.test(message)) {
                     message = '接口地址不存在（HTTP 404），请确认面板地址是否正确、青龙版本是否 ≥ 2.9';
                 } else if (/无法连接青龙面板|网络错误|Failed to fetch|NetworkError/i.test(message)) {

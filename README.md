@@ -6,7 +6,7 @@
 
 > 原作者：[zhanzhiwei123456-dotcom/d-cookie-helper](https://github.com/zhanzhiwei123456-dotcom/d-cookie-helper)
 
-[![version](https://img.shields.io/badge/version-1.3.9-blue.svg)](https://github.com/junyi5d/JD-Cookie-Helper)
+[![version](https://img.shields.io/badge/version-1.3.10-blue.svg)](https://github.com/junyi5d/JD-Cookie-Helper)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-5.3%2B-orange.svg)](https://www.tampermonkey.net/)
 
@@ -161,6 +161,13 @@ A: 这是京东账号现在收紧了cookie的有效时间，有时候半天就�
 ### Q: 如何卸载？
 
 A: 打开 Tampermonkey 管理面板，找到 "JD-Cookie-Helper" 脚本，点击删除即可
+
+## 更新日志
+
+### v1.3.10
+- 优化青龙登录态缓存：同时写入脚本存储与 localStorage，修复部分环境下缓存失效、每次发送都重新登录并触发青龙「登录通知」的问题
+- 配置检测优先复用已缓存的登录态，不再每次强制登录
+- 仅在登录态确实失效时清除缓存并重新登录
 
 ## 许可证
 
