@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         京东Cookie助手
 // @namespace    http://tampermonkey.net/
-// @version      1.3.5
+// @version      1.3.6
 // @description  京东Cookie助手 - 搭配篡改猴自动获取CK，一键同步到青龙面板，减少手工抓取pt_key、pt_pin的烦恼
 // @author       JD Helper、junyi5d
 // @match        https://jd.com/*
@@ -24,7 +24,7 @@
 // ============ 全局版本常量 ============
 // 说明：此处为脚本唯一版本来源，@version 元数据需同步修改；
 // 控制台日志与设置面板的版本号均引用该常量。
-const CURRENT_VERSION = '1.3.5';
+const CURRENT_VERSION = '1.3.6';
 
 (function () {
     'use strict';
@@ -1895,7 +1895,7 @@ const CURRENT_VERSION = '1.3.5';
                     .filter((env) => env && env.name === 'JD_COOKIE');
 
                 this.showStatus(
-                    `配置检测通过 ✅ 地址可连接、账号登录成功、接口权限正常（当前 JD_COOKIE ${envs.length} 条）。`,
+                    `配置检测通过：地址可连接、账号登录成功、接口权限正常（当前 JD_COOKIE ${envs.length} 条）。`,
                     'success'
                 );
             } catch (error) {
