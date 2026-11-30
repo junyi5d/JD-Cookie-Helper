@@ -10,7 +10,7 @@
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-5.3%2B-orange.svg)](https://www.tampermonkey.net/)
 
-[功能特点](#功能特点) · [安装步骤](#安装步骤) · [使用教程](#使用教程) · [常见问题](#常见问题)
+[功能特点](#功能特点) · [界面预览](#界面预览) · [安装步骤](#安装步骤) · [使用教程](#使用教程) · [常见问题](#常见问题)
 
 </div>
 
@@ -26,6 +26,12 @@
 - 🔎 **版本检查** - 版本号可点击跳转项目主页，旁边的刷新按钮可一键检查是否有新版本
 - 🎨 **双页签可视化界面** - 「获取 Cookie」与「青龙配置」分开展示，操作更清晰
 - 💖 **免费开源** - 完全免费，自愿赞助
+
+## 界面预览
+
+<div align="center">
+    <img src="assets/panel-cookie.png" alt="京东 Cookie 助手面板：Cookie 获取成功" width="420">
+</div>
 
 ## 使用前提
 
