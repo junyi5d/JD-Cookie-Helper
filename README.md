@@ -6,7 +6,7 @@
 
 > 原作者：[zhanzhiwei123456-dotcom/d-cookie-helper](https://github.com/zhanzhiwei123456-dotcom/d-cookie-helper)
 
-[![version](https://img.shields.io/badge/version-1.3.8-blue.svg)](https://github.com/junyi5d/JD-Cookie-Helper)
+[![version](https://img.shields.io/badge/version-1.3.9-blue.svg)](https://github.com/junyi5d/JD-Cookie-Helper)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-5.3%2B-orange.svg)](https://www.tampermonkey.net/)
 

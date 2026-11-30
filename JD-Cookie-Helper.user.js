@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         京东Cookie助手
 // @namespace    http://tampermonkey.net/
-// @version      1.3.8
+// @version      1.3.9
 // @description  京东Cookie助手 - 搭配篡改猴自动获取CK，一键同步到青龙面板，减少手工抓取pt_key、pt_pin的烦恼
 // @author       JD Helper、junyi5d
 // @match        https://jd.com/*
@@ -24,7 +24,7 @@
 // ============ 全局版本常量 ============
 // 说明：此处为脚本唯一版本来源，@version 元数据需同步修改；
 // 控制台日志与设置面板的版本号均引用该常量。
-const CURRENT_VERSION = '1.3.8';
+const CURRENT_VERSION = '1.3.9';
 
 (function () {
     'use strict';
@@ -58,7 +58,6 @@ const CURRENT_VERSION = '1.3.8';
 
     // 统一的面性图标（圆润填充风格；颜色跟随 currentColor，深色底自动显示为白色）
     const ICONS = {
-        peach: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9.1" cy="13" r="5.4"/><circle cx="14.9" cy="13" r="5.4"/><path d="M12.2 6.1c.2-1.8 1.4-3 3.1-3.2-.1 1.8-1.3 3-3.1 3.2Z"/></svg>',
         cookie: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-3.4 5.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Zm6.3 1.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Zm-2.5 4.6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm5 1.6a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg>',
         settings: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.38.12-.56l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.38-.12.56l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.04.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/></svg>',
         search: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 3a7.5 7.5 0 1 1-4.54 13.47l-3.02 3.02a1.2 1.2 0 1 1-1.7-1.7l3.02-3.02A7.5 7.5 0 0 1 10.5 3Zm0 2.4a5.1 5.1 0 1 0 0 10.2 5.1 5.1 0 0 0 0-10.2Z"/></svg>',
@@ -329,6 +328,8 @@ const CURRENT_VERSION = '1.3.8';
                     right: 20px;
                     width: 50px;
                     height: 50px;
+                    padding: 0;
+                    overflow: hidden;
                     background: linear-gradient(135deg, #e2231a 0%, #ff6b6b 100%);
                     border: none;
                     border-radius: 50%;
@@ -346,11 +347,11 @@ const CURRENT_VERSION = '1.3.8';
                     transform: scale(1.1);
                     box-shadow: 0 6px 20px rgba(226, 35, 26, 0.6);
                 }
-                .jd-cookie-helper-btn .ui-icon {
-                    width: 28px;
-                    height: 28px;
-                    margin: 0;
-                    color: #ffffff;
+                .jd-cookie-helper-btn .floating-logo-img {
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
                 }
                 .jd-cookie-helper-btn.sending {
                     animation: pulse 1s infinite;
@@ -1122,7 +1123,7 @@ const CURRENT_VERSION = '1.3.8';
 
             const btn = document.createElement('button');
             btn.className = 'jd-cookie-helper-btn';
-            btn.innerHTML = ICONS.peach;
+            btn.innerHTML = `<img class="floating-logo-img" src="${LOGO_IMG}" alt="">`;
             btn.title = '京东Cookie助手';
             btn.style.setProperty('position', 'fixed', 'important');
             btn.style.setProperty('top', '100px', 'important');
