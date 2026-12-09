@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         京东Cookie助手
 // @namespace    http://tampermonkey.net/
-// @version      1.4.4
+// @version      1.4.5
 // @description  京东Cookie助手 - 搭配篡改猴自动获取CK，一键同步到青龙面板，减少手工抓取pt_key、pt_pin的烦恼
 // @author       JD Helper、junyi5d
 // @match        https://jd.com/*
@@ -24,7 +24,7 @@
 // ============ 全局版本常量 ============
 // 说明：此处为脚本唯一版本来源，@version 元数据需同步修改；
 // 控制台日志与设置面板的版本号均引用该常量。
-const CURRENT_VERSION = '1.4.4';
+const CURRENT_VERSION = '1.4.5';
 
 (function () {
     'use strict';
@@ -1827,9 +1827,10 @@ const CURRENT_VERSION = '1.4.4';
         }
 
         // 读取当前界面上的认证配置
-        getQinglongAuth() {
+        getQinglongAuth(targetMode) {
             const el = this.elements;
-            const mode = this.authMode === 'client' ? 'client' : 'password';
+            const source = targetMode || this.authMode;
+            const mode = source === 'client' ? 'client' : 'password';
             if (mode === 'client') {
                 const clientId = el.qinglongClientId.value.trim();
                 const clientSecret = el.qinglongClientSecret.value.trim();
@@ -1855,6 +1856,19 @@ const CURRENT_VERSION = '1.4.4';
             if (!auth.username) return '请填写青龙用户名。';
             if (!auth.password) return '请填写青龙密码。';
             return '';
+        }
+
+        // 两种认证方式任选其一：当前选中的不完整时，自动采用另一种已填写完整的方式
+        resolveQinglongAuth() {
+            const current = this.getQinglongAuth();
+            if (!this.getAuthError(current)) return { auth: current, error: '' };
+
+            const fallback = this.getQinglongAuth(current.mode === 'client' ? 'password' : 'client');
+            if (!this.getAuthError(fallback)) {
+                this.setAuthMode(fallback.mode);
+                return { auth: fallback, error: '' };
+            }
+            return { auth: current, error: this.getAuthError(current) };
         }
 
         // 切换认证方式并同步表单显示
@@ -2129,8 +2143,7 @@ const CURRENT_VERSION = '1.4.4';
         async sendToQinglong() {
             const el = this.elements;
             const url = normalizeQinglongUrl(el.qinglongUrl.value);
-            const auth = this.getQinglongAuth();
-            const authError = this.getAuthError(auth);
+            const { auth, error: authError } = this.resolveQinglongAuth();
 
             if (!url) {
                 this.switchTab('config');
@@ -2139,7 +2152,7 @@ const CURRENT_VERSION = '1.4.4';
             }
             if (authError) {
                 this.switchTab('config');
-                this.showStatus('请先在「青龙配置」中完成认证信息：' + authError, 'warning');
+                this.showStatus(`请先在「青龙配置」中完成认证信息：${authError}（账号密码与 Client ID/Secret 任选其一填写即可）`, 'warning');
                 return;
             }
 
@@ -2207,15 +2220,14 @@ const CURRENT_VERSION = '1.4.4';
             this.switchTab('config');
 
             const rawUrl = el.qinglongUrl.value.trim();
-            const auth = this.getQinglongAuth();
-            const authError = this.getAuthError(auth);
+            const { auth, error: authError } = this.resolveQinglongAuth();
 
             if (!rawUrl) {
                 this.showStatus('配置检测未通过：请填写青龙面板地址。', 'warning');
                 return;
             }
             if (authError) {
-                this.showStatus('配置检测未通过：' + authError, 'warning');
+                this.showStatus(`配置检测未通过：${authError}（账号密码与 Client ID/Secret 任选其一填写即可）`, 'warning');
                 return;
             }
 
