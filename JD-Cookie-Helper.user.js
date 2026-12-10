@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         京东Cookie助手
 // @namespace    http://tampermonkey.net/
-// @version      1.4.7
+// @version      1.4.8
 // @description  京东Cookie助手 - 搭配篡改猴自动获取CK，一键同步到青龙面板，减少手工抓取pt_key、pt_pin的烦恼
 // @author       JD Helper、junyi5d
 // @match        https://jd.com/*
@@ -24,7 +24,7 @@
 // ============ 全局版本常量 ============
 // 说明：此处为脚本唯一版本来源，@version 元数据需同步修改；
 // 控制台日志与设置面板的版本号均引用该常量。
-const CURRENT_VERSION = '1.4.7';
+const CURRENT_VERSION = '1.4.8';
 
 (function () {
     'use strict';
@@ -777,6 +777,9 @@ const CURRENT_VERSION = '1.4.7';
                     from { opacity: 0; transform: translateY(5px); }
                     to { opacity: 1; transform: translateY(0); }
                 }
+                .jd-cookie-panel #status-box {
+                    margin: 10px 22px 0;
+                }
                 .jd-cookie-panel #status-box:empty {
                     display: none;
                 }
@@ -1304,14 +1307,14 @@ const CURRENT_VERSION = '1.4.7';
                     </div>
                 </div>
 
+                <div id="status-box"></div>
+
                 <div class="tab-bar" role="tablist">
                     <button class="tab-btn active" data-tab="cookie" role="tab" aria-selected="true">${ICONS.cookie} 获取 Cookie</button>
                     <button class="tab-btn" data-tab="config" role="tab" aria-selected="false">${ICONS.settings} 青龙配置</button>
                 </div>
 
                 <div class="panel-body">
-                    <div id="status-box"></div>
-
                     <section class="tab-panel active" data-panel="cookie">
                         <div class="account-card">
                             <div class="cookie-info">
