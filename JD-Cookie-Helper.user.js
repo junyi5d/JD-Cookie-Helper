@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         京东Cookie助手
 // @namespace    http://tampermonkey.net/
-// @version      1.4.6
+// @version      1.4.7
 // @description  京东Cookie助手 - 搭配篡改猴自动获取CK，一键同步到青龙面板，减少手工抓取pt_key、pt_pin的烦恼
 // @author       JD Helper、junyi5d
 // @match        https://jd.com/*
@@ -24,7 +24,7 @@
 // ============ 全局版本常量 ============
 // 说明：此处为脚本唯一版本来源，@version 元数据需同步修改；
 // 控制台日志与设置面板的版本号均引用该常量。
-const CURRENT_VERSION = '1.4.6';
+const CURRENT_VERSION = '1.4.7';
 
 (function () {
     'use strict';
@@ -78,7 +78,7 @@ const CURRENT_VERSION = '1.4.6';
         loading: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h10a1 1 0 0 1 0 2h-1v2.9c0 1.7-.9 3.2-2.3 4.1L12 12l1.7 1c1.4.9 2.3 2.4 2.3 4.1V20h1a1 1 0 0 1 0 2H7a1 1 0 0 1 0-2h1v-2.9c0-1.7.9-3.2 2.3-4.1L12 12l-1.7-1C8.9 10.1 8 8.6 8 6.9V4H7a1 1 0 0 1 0-2Z"/></svg>',
         close: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.4 4.3 12 9.9l5.6-5.6a1.5 1.5 0 0 1 2.1 2.1L14.1 12l5.6 5.6a1.5 1.5 0 0 1-2.1 2.1L12 14.1l-5.6 5.6a1.5 1.5 0 0 1-2.1-2.1L9.9 12 4.3 6.4a1.5 1.5 0 0 1 2.1-2.1Z"/></svg>',
         eye: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill-rule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 0 1 0-1.113ZM17.25 12a5.25 5.25 0 1 1-10.5 0 5.25 5.25 0 0 1 10.5 0Z" clip-rule="evenodd"/></svg>',
-        eyeOff: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.53 2.47a.75.75 0 0 0-1.06 1.06L4.61 5.66A10.93 10.93 0 0 0 1.42 9.6a.75.75 0 0 0 1.3.75 9.43 9.43 0 0 1 2.06-2.56l1.78 1.78a3.75 3.75 0 0 0 5.14 5.14l2.78 2.78a9.42 9.42 0 0 1-4.97 1.42H9.33a9.42 9.42 0 0 1-4.97-1.42.75.75 0 0 0-.93 1.16A10.92 10.92 0 0 0 9.33 19.5h5.34c2.9 0 5.52-1.25 7.4-3.24a.75.75 0 0 0-.28-1.24 9.4 9.4 0 0 1-2.13-3.02l1.95 1.95a.75.75 0 1 0 1.06-1.06L3.53 2.47ZM9 12a3 3 0 0 0 3 3 3 3 0 0 0 .42-.03L8.57 9.1A3 3 0 0 0 9 12Z" clip-rule="evenodd"/></svg>'
+        eyeOff: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.6 12.4c.4-.5 1.1-.5 1.5-.1 2.5 2.6 5.2 3.9 7.9 3.9s5.4-1.3 7.9-3.9c.4-.4 1.1-.4 1.5.1.4.5.4 1.2-.1 1.6-2.9 3-6.3 4.5-9.3 4.5s-6.4-1.5-9.3-4.5c-.5-.4-.5-1.1-.1-1.6Z"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6.4 14.8 5.5 17.3"/><path d="M10 16l-.7 2.5"/><path d="M14 16l.7 2.5"/><path d="M17.6 14.8l.9 2.5"/></g></svg>'
     };
 
     const ICON = {
@@ -1374,7 +1374,7 @@ const CURRENT_VERSION = '1.4.6';
                                 <label>青龙密码</label>
                                 <div class="pwd-wrap">
                                     <input type="password" id="qinglong-password" placeholder="密码" autocomplete="off">
-                                    <button type="button" class="pwd-toggle" data-for="qinglong-password" aria-label="显示密码" title="显示/隐藏密码">${ICONS.eye}</button>
+                                    <button type="button" class="pwd-toggle" data-for="qinglong-password" aria-label="显示密码" title="显示/隐藏密码">${ICONS.eyeOff}</button>
                                 </div>
                             </div>
                         </div>
@@ -1387,7 +1387,7 @@ const CURRENT_VERSION = '1.4.6';
                                 <label>Client Secret</label>
                                 <div class="pwd-wrap">
                                     <input type="password" id="qinglong-client-secret" placeholder="应用 Client Secret" autocomplete="new-password">
-                                    <button type="button" class="pwd-toggle" data-for="qinglong-client-secret" aria-label="显示密码" title="显示/隐藏密码">${ICONS.eye}</button>
+                                    <button type="button" class="pwd-toggle" data-for="qinglong-client-secret" aria-label="显示密码" title="显示/隐藏密码">${ICONS.eyeOff}</button>
                                 </div>
                             </div>
                             <p class="field-hint">在青龙「系统设置 → 应用设置 → 添加应用」生成，需勾选 envs 权限。</p>
@@ -1468,7 +1468,7 @@ const CURRENT_VERSION = '1.4.6';
             if (!input) return;
             const showing = input.type === 'text';
             input.type = showing ? 'password' : 'text';
-            btn.innerHTML = showing ? ICONS.eye : ICONS.eyeOff;
+            btn.innerHTML = showing ? ICONS.eyeOff : ICONS.eye;
             btn.setAttribute('aria-label', showing ? '显示密码' : '隐藏密码');
         }
 
