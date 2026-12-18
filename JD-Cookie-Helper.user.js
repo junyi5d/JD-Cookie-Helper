@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         京东Cookie助手
 // @namespace    http://tampermonkey.net/
-// @version      1.4.11
+// @version      1.4.12
 // @description  京东Cookie助手 - 搭配篡改猴自动获取CK，一键同步到青龙面板，减少手工抓取pt_key、pt_pin的烦恼
 // @author       JD Helper、junyi5d
 // @match        https://jd.com/*
@@ -24,7 +24,7 @@
 // ============ 全局版本常量 ============
 // 说明：此处为脚本唯一版本来源，@version 元数据需同步修改；
 // 控制台日志与设置面板的版本号均引用该常量。
-const CURRENT_VERSION = '1.4.11';
+const CURRENT_VERSION = '1.4.12';
 
 (function () {
     'use strict';
@@ -93,6 +93,8 @@ const CURRENT_VERSION = '1.4.11';
     // 更新地址（版本号见文件顶部全局常量 CURRENT_VERSION）
     const UPDATE_URL = 'https://raw.githubusercontent.com/junyi5d/JD-Cookie-Helper/main/JD-Cookie-Helper.user.js';
     const PROJECT_URL = 'https://github.com/junyi5d/JD-Cookie-Helper';
+    // 手动更新：Tampermonkey 安装页，点击后直接弹出安装/更新界面
+    const INSTALL_URL = 'https://www.tampermonkey.net/script_installation.php#url=https://github.com/junyi5d/JD-Cookie-Helper/raw/refs/heads/main/JD-Cookie-Helper.user.js';
 
     // ============ Cookie 读取工具 ============
 
@@ -2462,7 +2464,7 @@ const CURRENT_VERSION = '1.4.11';
             const handleError = (err) => {
                 finish();
                 this.setStatusHTML(
-                    `${ICONS.error} 检查更新失败：` + (err || '网络异常') + `，可<a href="${PROJECT_URL}" target="_blank" rel="noopener" style="color:#a61b14;text-decoration:underline;margin-left:4px;">前往项目页</a>查看，或手动更新：<a href="${UPDATE_URL}" target="_blank" rel="noopener" style="color:#a61b14;text-decoration:underline;margin-left:4px;">点击更新</a>。`,
+                    `${ICONS.error} 检查更新失败：` + (err || '网络异常') + `，可<a href="${PROJECT_URL}" target="_blank" rel="noopener" style="color:#a61b14;text-decoration:underline;margin-left:4px;">前往项目页</a>查看，或<a href="${INSTALL_URL}" target="_blank" rel="noopener" style="color:#a61b14;text-decoration:underline;margin-left:4px;">手动更新</a>。`,
                     'error'
                 );
             };
