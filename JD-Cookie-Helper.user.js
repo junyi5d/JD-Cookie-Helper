@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         京东Cookie助手
 // @namespace    http://tampermonkey.net/
-// @version      1.4.8
+// @version      1.4.9
 // @description  京东Cookie助手 - 搭配篡改猴自动获取CK，一键同步到青龙面板，减少手工抓取pt_key、pt_pin的烦恼
 // @author       JD Helper、junyi5d
 // @match        https://jd.com/*
@@ -24,7 +24,7 @@
 // ============ 全局版本常量 ============
 // 说明：此处为脚本唯一版本来源，@version 元数据需同步修改；
 // 控制台日志与设置面板的版本号均引用该常量。
-const CURRENT_VERSION = '1.4.8';
+const CURRENT_VERSION = '1.4.9';
 
 (function () {
     'use strict';
@@ -2343,7 +2343,8 @@ const CURRENT_VERSION = '1.4.8';
                     console.log('【京东Cookie助手】配置检测复用已缓存的青龙登录态，跳过登录');
                 }
 
-                this.showStatus('连接成功，正在校验环境变量接口权限...', 'warning');
+                // 认证通过不代表面板可用，需环境变量接口真正返回成功后才能提示连接成功
+                this.showStatus('正在校验环境变量接口权限...', 'warning');
 
                 let { data } = await queryEnvs(token);
 
